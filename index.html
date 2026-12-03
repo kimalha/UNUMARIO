@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>UNU Campus Adventure — 2D Platformer</title>
+  <meta name="description" content="A 2D University Campus Platformer: Navigate the UNU Yogyakarta campus, avoid security guards, and defeat the Thesis Demon!">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Outfit:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+  <div id="game-app">
+    <!-- Main Game Container with 16:9 Canvas -->
+    <div id="canvas-container">
+      <canvas id="game-canvas" width="960" height="540"></canvas>
+
+      <!-- Interactive HTML UI Overlay (HUD, Menus, Dialogs) -->
+      <div id="ui-overlay">
+        <!-- In-Game HUD -->
+        <header id="hud" class="hidden">
+          <div class="hud-left">
+            <div class="hud-card student-card">
+              <span class="hud-badge">STUDENT ID: 2024-UNU</span>
+              <div class="hud-hearts" id="hud-hearts">
+                <span class="heart full" id="heart-1">❤️</span>
+                <span class="heart full" id="heart-2">❤️</span>
+                <span class="heart full" id="heart-3">❤️</span>
+              </div>
+            </div>
+            <div class="hud-card score-card">
+              <span class="hud-label">CREDITS (SKS)</span>
+              <span class="hud-value" id="hud-credits">0 / 24</span>
+            </div>
+          </div>
+
+          <div class="hud-center">
+            <div class="area-pill" id="hud-area">CAMPUS GATE</div>
+          </div>
+
+          <div class="hud-right">
+            <div class="hud-card timer-card">
+              <span class="hud-label">SEMESTER CLOCK</span>
+              <span class="hud-value" id="hud-timer">00:00</span>
+            </div>
+            <button id="btn-audio-toggle" class="btn-icon" title="Toggle Sound (M)" aria-label="Toggle Sound">
+              <span id="audio-icon">🔊</span>
+            </button>
+            <button id="btn-pause" class="btn-icon" title="Pause Game (Esc/P)" aria-label="Pause Game">
+              ⏸️
+            </button>
+          </div>
+        </header>
+
+        <!-- Boss Health Bar -->
+        <div id="boss-hud" class="hidden">
+          <div class="boss-info">
+            <span class="boss-title">WARNING: FINAL BOSS ENCOUNTER</span>
+            <span class="boss-name" id="boss-name">THE THESIS DEMON (SKRIPSI MONSTER)</span>
+          </div>
+          <div class="boss-bar-frame">
+            <div class="boss-bar-fill" id="boss-bar-fill" style="width: 100%;"></div>
+            <span class="boss-hp-text" id="boss-hp-text">100 / 100</span>
+          </div>
+        </div>
+
+        <!-- Main Menu Screen -->
+        <div id="screen-main-menu" class="screen">
+          <div class="menu-content">
+            <div class="title-container">
+              <span class="sub-title">UNU YOGYAKARTA PRESENTS</span>
+              <h1 class="main-title">CAMPUS<br><span class="highlight">ADVENTURE</span></h1>
+              <p class="tagline">Escape the Campus Security, Collect Academic Credits, and Defeat the Thesis Demon!</p>
+            </div>
+
+            <div class="menu-actions">
+              <button id="btn-start-game" class="btn-retro btn-primary">
+                <span class="btn-text">START ADVENTURE</span>
+                <span class="btn-sub">Press Space or Click</span>
+              </button>
+              <button id="btn-controls" class="btn-retro btn-secondary">
+                HOW TO PLAY
+              </button>
+            </div>
+
+            <div class="menu-footer">
+              <span>Use <kbd>A</kbd> <kbd>D</kbd> or <kbd>←</kbd> <kbd>→</kbd> to Move &bull; <kbd>Space</kbd> or <kbd>W</kbd> to Jump</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Controls / Tutorial Modal -->
+        <div id="modal-controls" class="modal hidden">
+          <div class="modal-card">
+            <div class="modal-header">
+              <h2>CAMPUS STUDENT HANDBOOK</h2>
+              <button id="btn-close-controls" class="btn-close">&times;</button>
+            </div>
+            <div class="modal-body">
+              <div class="control-row">
+                <div class="control-keys"><kbd>A</kbd> <kbd>D</kbd> or <kbd>←</kbd> <kbd>→</kbd></div>
+                <div class="control-desc">Run Across Campus Walkways</div>
+              </div>
+              <div class="control-row">
+                <div class="control-keys"><kbd>Space</kbd> <kbd>W</kbd> or <kbd>↑</kbd></div>
+                <div class="control-desc">Jump &amp; Stomp Enemies</div>
+              </div>
+              <div class="control-row">
+                <div class="control-keys"><kbd>E</kbd> or <kbd>Jump</kbd></div>
+                <div class="control-desc">Fire Campus Cannon at Boss</div>
+              </div>
+              <div class="control-row">
+                <div class="control-keys"><kbd>Esc</kbd> or <kbd>P</kbd></div>
+                <div class="control-desc">Pause / Resume Game</div>
+              </div>
+              <div class="control-row">
+                <div class="control-keys"><kbd>M</kbd></div>
+                <div class="control-desc">Mute / Unmute Chiptune Audio</div>
+              </div>
+              <div class="guide-tips">
+                <h3>SURVIVAL TIPS</h3>
+                <ul>
+                  <li>👮 <strong>Security Guards:</strong> Stomp them from above to bounce safely over their flashlights!</li>
+                  <li>☕ <strong>Campus Coffee:</strong> Grants temporary speed surge and recovers student stamina.</li>
+                  <li>📚 <strong>Credits (SKS):</strong> Collect campus coins and study guides for maximum GPA score.</li>
+                  <li>💣 <strong>Campus Cannon:</strong> Approach the cannon and press <kbd>E</kbd> or jump on it to fire flaming cannonballs! Watch it relocate to new platforms after recharging!</li>
+                </ul>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button id="btn-controls-ready" class="btn-retro btn-primary">READY TO PLAY</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pause Menu Screen -->
+        <div id="screen-pause" class="screen hidden">
+          <div class="menu-content pause-content">
+            <h2 class="retro-heading">LECTURE PAUSED</h2>
+            <div class="menu-actions">
+              <button id="btn-resume" class="btn-retro btn-primary">RESUME SEMESTER</button>
+              <button id="btn-restart-pause" class="btn-retro btn-secondary">RESTART LEVEL</button>
+              <button id="btn-quit-main" class="btn-retro btn-danger">RETURN TO MAIN MENU</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Game Over Screen -->
+        <div id="screen-game-over" class="screen hidden">
+          <div class="menu-content game-over-content">
+            <span class="warning-badge">ACADEMIC PROBATION</span>
+            <h2 class="retro-heading danger">GAME OVER</h2>
+            <p class="result-reason" id="game-over-reason">Caught by campus security without a hall pass!</p>
+            <div class="stats-summary">
+              <div class="stat-item">
+                <span class="stat-name">Credits Earned</span>
+                <span class="stat-val" id="over-credits">0 SKS</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-name">Area Reached</span>
+                <span class="stat-val" id="over-area">Campus Entrance</span>
+              </div>
+            </div>
+            <div class="menu-actions">
+              <button id="btn-retry" class="btn-retro btn-primary">TRY AGAIN</button>
+              <button id="btn-over-menu" class="btn-retro btn-secondary">MAIN MENU</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Victory Screen -->
+        <div id="screen-victory" class="screen hidden">
+          <div class="menu-content victory-content">
+            <div class="confetti-holder" id="confetti-container"></div>
+            <!-- Graduating Students Celebration Animation -->
+            <div class="graduation-celebration" id="graduation-celebration">
+              <canvas id="graduation-canvas" width="340" height="90"></canvas>
+            </div>
+            <span class="victory-badge">🎓 CUM LAUDE GRADUATION! 🎓</span>
+            <h2 class="retro-heading success">DEGREE CONFERRED!</h2>
+            <p class="victory-text">You survived the Security Patrols, gathered all Thesis Credits, and vanquished the fearsome Skripsi Demon!</p>
+            <div class="stats-summary victory-stats">
+              <div class="stat-item">
+                <span class="stat-name">FINAL GPA SCORE</span>
+                <span class="stat-val highlight-val" id="victory-score">3.98</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-name">TIME TAKEN</span>
+                <span class="stat-val" id="victory-time">02:14</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-name">CREDITS COMPLETED</span>
+                <span class="stat-val" id="victory-credits">24 / 24</span>
+              </div>
+            </div>
+            <div class="menu-actions">
+              <button id="btn-victory-restart" class="btn-retro btn-primary">PLAY AGAIN</button>
+              <button id="btn-victory-menu" class="btn-retro btn-secondary">MAIN MENU</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
